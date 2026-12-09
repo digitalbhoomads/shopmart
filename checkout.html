@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | ShopMart</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.checkout{max-width:1050px;margin:35px auto;padding:20px;display:grid;grid-template-columns:1.3fr .7fr;gap:25px}
+.panel{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:24px}
+.panel h2{margin-top:0}
+.field{margin:15px 0}
+.field label{display:block;font-weight:600;margin-bottom:7px}
+.field input,.field textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:7px;font:inherit;box-sizing:border-box}
+.field textarea{min-height:85px;resize:vertical}
+.payment-option{display:block;padding:13px;border:1px solid #ddd;border-radius:8px;margin:10px 0;cursor:pointer}
+.payment-option input{margin-right:8px}
+.summary-row{display:flex;justify-content:space-between;margin:15px 0}
+.total{font-size:20px;font-weight:700;border-top:1px solid #ddd;padding-top:16px}
+.pay-btn{width:100%;padding:15px;background:#111;color:#fff;border:0;border-radius:8px;font-size:16px;cursor:pointer}
+.note{font-size:13px;color:#666;line-height:1.5}
+#message{margin-top:15px;font-weight:600}
+@media(max-width:750px){.checkout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<nav class="nav wrap">
+<a class="logo" href="index.html">shop<span>mart.</span></a>
+<a href="index.html">Continue shopping</a>
+</nav>
+</header>
+
+<main class="checkout">
+<section class="panel">
+<h2>Delivery information</h2>
+
+<form id="checkoutForm">
+<div class="field">
+<label for="name">Full name</label>
+<input id="name" required maxlength="100" autocomplete="name">
+</div>
+
+<div class="field">
+<label for="phone">Mobile number</label>
+<input id="phone" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
+</div>
+
+<div class="field">
+<label for="email">Email address</label>
+<input id="email" type="email" required autocomplete="email">
+</div>
+
+<div class="field">
+<label for="address">Delivery address</label>
+<textarea id="address" required maxlength="500"></textarea>
+</div>
+
+<div class="field">
+<label for="city">City</label>
+<input id="city" required maxlength="100">
+</div>
+
+<div class="field">
+<label for="pincode">PIN code</label>
+<input id="pincode" required pattern="[0-9]{6}" maxlength="6">
+</div>
+
+<h2>Demo payment method</h2>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="UPI" checked>
+UPI (Demo)
+</label>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="Card">
+Credit / Debit Card (Demo)
+</label>
+
+<label class="payment-option">
+<input type="radio" name="payment" value="Net Banking">
+Net Banking (Demo)
+</label>
+
+<p class="note">Practice mode only. No actual payment will be collected. Do not enter real card numbers, UPI PINs or banking passwords.</p>
+
+<button class="pay-btn" type="submit">Place demo order</button>
+<p id="message" role="status"></p>
+</form>
+</section>
+
+<aside class="panel">
+<h2>Order summary</h2>
+<div id="orderItems"></div>
+<div class="summary-row"><span>Subtotal</span><strong id="subtotal">₹0</strong></div>
+<div class="summary-row"><span>Shipping</span><strong id="shipping">₹0</strong></div>
+<div class="summary-row total"><span>Total</span><strong id="total">₹0</strong></div>
+<p class="note">Demo shipping charge: ₹50 for orders below ₹999. Free shipping for orders of ₹999 or more.</p>
+</aside>
+</main>
+
+<script>
+const SUPABASE_URL = 'https://aywszcrqtyeczrjfzeli.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_xxgHwaHlJFviVv1u9NmRVw_MsoH90KJ';
+
+const money = n => new Intl.NumberFormat('en-IN',{
+  style:'currency',currency:'INR',maximumFractionDigits:0
+}).format(n);
+
+let products = [];
+let cart = JSON.parse(localStorage.getItem('shopmart-cart') || '{}');
+let subtotal = 0;
+let shipping = 0;
+let total = 0;
+
+async function loadCheckout(){
+  const ids = Object.keys(cart).filter(id => cart[id] > 0);
+
+  if(!ids.length){
+    document.getElementById('orderItems').innerHTML =
+      '<p>Your cart is empty. <a href="index.html">Shop now</a></p>';
+    document.querySelector('.pay-btn').disabled = true;
+    return;
+  }
+
+  try{
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?select=id,title,price,availability&id=in.(${ids.map(encodeURIComponent).join(',')})&is_active=eq.true`,
+      {headers:{
+        apikey:SUPABASE_KEY,
+        Authorization:`Bearer ${SUPABASE_KEY}`
+      }}
+    );
+
+    if(!response.ok) throw new Error('Product loading failed');
+
+    products = await response.json();
+
+    const validIds = new Set(products.map(p => p.id));
+    cart = Object.fromEntries(
+      Object.entries(cart).filter(([id,qty]) => validIds.has(id) && qty > 0)
+    );
+    localStorage.setItem('shopmart-cart',JSON.stringify(cart));
+
+    renderSummary();
+  }catch(error){
+    document.getElementById('orderItems').textContent =
+      'Unable to load cart. Please refresh and try again.';
+    document.querySelector('.pay-btn').disabled = true;
+  }
+}
+
+function renderSummary(){
+  subtotal = 0;
+
+  document.getElementById('orderItems').innerHTML = products.map(p => {
+    const quantity = cart[p.id];
+    const lineTotal = Number(p.price) * quantity;
+    subtotal += lineTotal;
+
+    return `<div class="summary-row">
+      <span>${p.title} × ${quantity}</span>
+      <strong>${money(lineTotal)}</strong>
+    </div>`;
+  }).join('');
+
+  shipping = subtotal === 0 || subtotal >= 999 ? 0 : 50;
+  total = subtotal + shipping;
+
+  document.getElementById('subtotal').textContent = money(subtotal);
+  document.getElementById('shipping').textContent = money(shipping);
+  document.getElementById('total').textContent = money(total);
+
+  if(!products.length){
+    document.querySelector('.pay-btn').disabled = true;
+  }
+}
+
+document.getElementById('checkoutForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const message = document.getElementById('message');
+
+  if(!products.length || total <= 0){
+    message.textContent = 'Your cart is empty.';
+    return;
+  }
+
+  if(products.some(p => p.availability !== 'in_stock')){
+    message.textContent = 'One or more products are unavailable.';
+    return;
+  }
+
+  const order = {
+    orderId:'SM' + Date.now(),
+    customer:{
+      name:document.getElementById('name').value.trim(),
+      phone:document.getElementById('phone').value.trim(),
+      email:document.getElementById('email').value.trim(),
+      address:document.getElementById('address').value.trim(),
+      city:document.getElementById('city').value.trim(),
+      pincode:document.getElementById('pincode').value.trim()
+    },
+    items:products.map(p => ({
+      id:p.id,
+      title:p.title,
+      price:Number(p.price),
+      quantity:cart[p.id]
+    })),
+    subtotal,
+    shipping,
+    total,
+    paymentMethod:document.querySelector('input[name="payment"]:checked').value,
+    paymentStatus:'DEMO_SUCCESS',
+    orderStatus:'DEMO_ORDER_PLACED',
+    createdAt:new Date().toISOString()
+  };
+
+  message.textContent = 'Processing demo order...';
+
+  try{
+    localStorage.setItem('shopmart-last-order',JSON.stringify(order));
+    localStorage.removeItem('shopmart-cart');
+    location.href = 'order-success.html';
+  }catch(error){
+    message.textContent = 'Unable to place order. Please try again.';
+  }
+});
+
+loadCheckout();
+</script>
+</body>
+</html>
