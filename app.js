@@ -70,9 +70,18 @@ async function init() {
     $('drawer').classList.remove('open');
   };
 
-  $('checkoutBtn').onclick = () => {
-    alert('Checkout will be enabled in a later development phase.');
-  };
+ $('checkoutBtn').onclick = () => {
+  const cartItems = Object.values(cart).reduce(
+    (total, quantity) => total + quantity, 0
+  );
+
+  if (cartItems === 0) {
+    alert('Your cart is empty.');
+    return;
+  }
+
+  window.location.href = 'checkout.html';
+};
 }
 
 function renderProducts() {
