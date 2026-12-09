@@ -1,16 +1,557 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ShopMart | Everyday Finds</title><meta name="description" content="Explore electronics, fashion, home, beauty and fitness essentials at ShopMart.">
-<link rel="stylesheet" href="styles.css"></head><body>
-<div class="announcement">SHOPMART PRACTICE STORE · Sample catalogue for learning</div>
-<header><nav class="nav wrap"><a class="logo" href="index.html">shop<span>mart.</span></a><div class="navlinks"><a href="#shop">Shop</a><a href="#benefits">Why ShopMart</a><a href="about.html">About</a></div>
-<div class="navtools"><input id="search" placeholder="Search products…" aria-label="Search products"><button id="cartBtn" class="cart-btn">Cart <span id="cartCount">0</span></button></div></nav></header>
-<main class="wrap"><section class="hero"><div><span class="eyebrow">EVERYDAY ESSENTIALS</span><h1>Find your next<br>everyday favourite.</h1><p>Explore useful picks across tech, fashion, home, beauty and fitness — all in one place.</p><a class="primary" href="#shop">Explore products <span>→</span></a></div><div class="hero-art" aria-hidden="true">🛍️</div></section>
-<div class="demo-note"><strong>Practice build:</strong> Sample products, prices, brands and availability are for development only. Replace them with genuine business information before launch.</div>
-<section id="shop"><div class="section-title"><div><span class="eyebrow dark">CURATED FOR YOU</span><h2>Shop all products</h2><p>20 products across 5 categories</p></div><select id="sort" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A to Z</option></select></div>
-<div class="categories"><button class="chip active" data-cat="all">All products</button><button class="chip" data-cat="Electronics">Electronics</button><button class="chip" data-cat="Fashion">Fashion</button><button class="chip" data-cat="Home & Kitchen">Home & Kitchen</button><button class="chip" data-cat="Beauty">Beauty</button><button class="chip" data-cat="Sports & Fitness">Sports & Fitness</button></div>
-<div id="productGrid" class="product-grid"><div class="loading">Loading products…</div></div></section>
-<section id="benefits" class="benefits"><article><b>🚚 Delivery information</b><p>Publish clear shipping regions, costs and timelines.</p></article><article><b>↩️ Returns & refunds</b><p>Explain return eligibility and refund process.</p></article><article><b>🔒 Secure shopping</b><p>Use HTTPS and secure checkout in the live store.</p></article></section></main>
-<footer><div class="wrap footer"><div><a class="logo light" href="index.html">shop<span>mart.</span></a><p>Everyday essentials, made easy.</p><small>Practice store · Replace sample information before launch.</small></div><div class="footer-links"><a href="about.html">About</a><a href="contact.html">Contact</a><a href="shipping.html">Shipping</a><a href="returns.html">Returns</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></div></footer>
-<div id="drawer" class="drawer"><aside class="cart-panel"><div class="cart-head"><h2>Your cart</h2><button id="closeCart" class="close">×</button></div><div id="cartItems"></div><div class="cart-total"><span>Subtotal</span><strong id="subtotal">₹0</strong></div><button id="checkoutBtn" class="primary wide">Continue to demo checkout</button><p class="fine">No payment is collected in Phase 1.</p></aside></div>
-<script src="app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopMart | Everyday Essentials</title>
+<meta name="description" content="Shop electronics, fashion, home, beauty and fitness products.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fafafa;color:#222}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}
+.announcement{text-align:center;background:#151515;color:white;padding:10px;font-size:12px}
+header{background:white;border-bottom:1px solid #eee;position:sticky;top:0;z-index:10}
+.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.logo{font-size:27px;font-weight:800}
+.logo span{color:#e66b38}
+.nav-tools{display:flex;align-items:center;gap:10px}
+.nav-tools input{padding:11px;border:1px solid #ddd;border-radius:7px;width:210px}
+.cart-btn,.primary,.add,.pay-btn{background:#171717;color:white;border:0;border-radius:7px;padding:12px 17px}
+.cart-btn span{background:#e66b38;border-radius:20px;padding:3px 7px;margin-left:5px}
+.hero{margin:30px 0;background:#f2eee8;border-radius:14px;padding:55px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.eyebrow{font-size:12px;letter-spacing:2px;color:#a65b34;font-weight:bold}
+.hero h1{font-size:46px;line-height:1.1;margin:15px 0}
+.hero p{color:#666;line-height:1.7}
+.hero-art{font-size:110px}
+.demo-note{background:#fff4e8;padding:14px;border-radius:7px;font-size:13px;margin:20px 0}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:45px 0 20px}
+.section-title h2{margin:8px 0}
+.categories{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.chip{background:white;border:1px solid #ddd;border-radius:30px;padding:10px 16px}
+.chip.active{background:#171717;color:white}
+.product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:white;border:1px solid #eee;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:220px;object-fit:cover;background:#eee}
+.card-body{padding:16px}
+.tag{font-size:11px;color:#9b633f;text-transform:uppercase}
+.card h3{font-size:17px;min-height:40px}
+.price{font-size:20px;font-weight:bold;margin:13px 0}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stock{font-size:12px;color:green}
+.add{padding:10px 12px;font-size:13px}
+.add:disabled{opacity:.5;cursor:not-allowed}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:55px 0}
+.benefits article{background:white;padding:22px;border:1px solid #eee;border-radius:10px}
+.benefits p,.muted{color:#777;font-size:14px;line-height:1.6}
+footer{background:#171717;color:white;padding:35px 0;margin-top:50px}
+.footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer-links{display:flex;gap:15px;flex-wrap:wrap;font-size:13px}
+.page{max-width:1050px;margin:35px auto;padding:0 20px}
+.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:35px;background:white;padding:25px;border-radius:12px}
+.detail-layout img{width:100%;border-radius:10px;max-height:480px;object-fit:cover}
+.detail-info{padding:15px}
+.detail-info h1{font-size:30px}
+.detail-price{font-size:27px;font-weight:bold;margin:20px 0}
+.panel{background:white;border:1px solid #eee;border-radius:12px;padding:24px}
+.checkout-layout{display:grid;grid-template-columns:1.3fr .7fr;gap:20px}
+.field{margin:15px 0}
+.field label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}
+.field input,.field textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:7px}
+.field textarea{min-height:85px}
+.payment-option{display:block;border:1px solid #ddd;padding:14px;border-radius:8px;margin:10px 0}
+.summary-row{display:flex;justify-content:space-between;gap:10px;margin:14px 0;font-size:14px}
+.total{border-top:1px solid #ddd;padding-top:15px;font-size:20px;font-weight:bold}
+.pay-btn{width:100%;padding:15px}
+.note{font-size:12px;color:#777;line-height:1.6}
+.success{text-align:center;max-width:650px;margin:60px auto}
+.success-icon{font-size:45px;color:green}
+.order-box{text-align:left;background:white;border:1px solid #eee;border-radius:10px;padding:20px;margin:25px 0}
+.drawer{position:fixed;inset:0;background:#0007;z-index:30;display:none;justify-content:flex-end}
+.drawer.open{display:flex}
+.cart-panel{background:white;width:420px;max-width:100%;height:100%;padding:22px;overflow:auto}
+.cart-head{display:flex;justify-content:space-between;align-items:center}
+.close{border:0;background:none;font-size:28px}
+.cart-row{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid #eee}
+.cart-row img{width:75px;height:75px;object-fit:cover;border-radius:7px}
+.qty{display:flex;align-items:center;gap:12px;margin-top:9px}
+.qty button{border:1px solid #ddd;background:white;padding:4px 10px;border-radius:5px}
+.cart-total{display:flex;justify-content:space-between;padding:20px 0;font-size:19px}
+.empty{text-align:center;padding:35px;color:#777}
+@media(max-width:850px){.product-grid{grid-template-columns:repeat(2,1fr)}.checkout-layout{grid-template-columns:1fr}.benefits{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .nav{flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+ .nav-tools{width:100%}.nav-tools input{flex:1;min-width:0}
+ .hero{padding:30px 22px}.hero h1{font-size:34px}.hero-art{font-size:65px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card img{height:145px}.card-body{padding:11px}
+ .card-foot{align-items:flex-start;flex-direction:column}
+ .detail-layout{grid-template-columns:1fr;padding:12px}
+ .detail-info{padding:5px}
+}
+</style>
+</head>
+
+<body>
+<div class="announcement">SHOPMART · DEMO E-COMMERCE STORE</div>
+
+<header>
+<nav class="nav wrap">
+<a class="logo" href="#shop">shop<span>mart.</span></a>
+<div class="nav-tools">
+<input id="search" placeholder="Search products..." aria-label="Search products">
+<button class="cart-btn" onclick="openCart()">Cart <span id="cartCount">0</span></button>
+</div>
+</nav>
+</header>
+
+<main id="app">
+<div class="empty">Loading ShopMart...</div>
+</main>
+
+<footer>
+<div class="wrap footer">
+<div>
+<a class="logo" href="#shop">shop<span>mart.</span></a>
+<p class="muted">Everyday essentials, made easy.</p>
+<p class="note">Practice store. Demo payments only.</p>
+</div>
+<div class="footer-links">
+<a href="#shop">Shop</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+</div>
+</div>
+</footer>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeCart()">
+<aside class="cart-panel">
+<div class="cart-head">
+<h2>Your cart</h2>
+<button class="close" onclick="closeCart()">×</button>
+</div>
+<div id="cartItems"></div>
+<div class="cart-total">
+<span>Subtotal</span><strong id="cartSubtotal">₹0</strong>
+</div>
+<button class="pay-btn" onclick="goCheckout()">Continue to Checkout</button>
+<p class="note">Demo checkout. No actual payment is collected.</p>
+</aside>
+</div>
+
+<script>
+const SUPABASE_URL='https://aywszcrqtyeczrjfzeli.supabase.co';
+const SUPABASE_KEY='sb_publishable_xxgHwaHlJFviVv1u9NmRVw_MsoH90KJ';
+
+let products=[];
+let cart=JSON.parse(localStorage.getItem('shopmart-cart')||'{}');
+let activeCategory='all';
+let searchText='';
+let sortMode='featured';
+
+const app=document.getElementById('app');
+
+function money(n){
+ return new Intl.NumberFormat('en-IN',{
+  style:'currency',currency:'INR',maximumFractionDigits:0
+ }).format(Number(n)||0);
+}
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,char=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[char]));
+}
+
+function saveCart(){
+ localStorage.setItem('shopmart-cart',JSON.stringify(cart));
+ updateCartCount();
+}
+
+function updateCartCount(){
+ document.getElementById('cartCount').textContent=
+ Object.values(cart).reduce((sum,n)=>sum+Number(n),0);
+}
+
+async function loadProducts(){
+ try{
+  const response=await fetch(
+   `${SUPABASE_URL}/rest/v1/products?select=*&is_active=eq.true`,
+   {headers:{
+    apikey:SUPABASE_KEY,
+    Authorization:`Bearer ${SUPABASE_KEY}`
+   }}
+  );
+  if(!response.ok) throw new Error('Supabase request failed');
+  products=await response.json();
+  updateCartCount();
+  renderRoute();
+ }catch(error){
+  console.error(error);
+  app.innerHTML='<div class="page panel"><h2>Unable to load products</h2><p>Check your internet connection and Supabase settings, then refresh.</p></div>';
+ }
+}
+
+function navigate(route){
+ location.hash=route;
+}
+
+function renderRoute(){
+ const route=location.hash.replace(/^#/,'')||'shop';
+
+ if(route==='shop'||route===''){
+  renderShop();
+ }else if(route.startsWith('product/')){
+  renderProduct(decodeURIComponent(route.slice(8)));
+ }else if(route==='checkout'){
+  renderCheckout();
+ }else if(route==='success'){
+  renderSuccess();
+ }else if(route==='about'){
+  app.innerHTML='<div class="page panel"><h1>About ShopMart</h1><p>ShopMart is a sample e-commerce practice store.</p><a href="#shop">Back to shopping</a></div>';
+ }else if(route==='contact'){
+  app.innerHTML='<div class="page panel"><h1>Contact ShopMart</h1><p>This is a demo store. Contact information will be added before launch.</p><a href="#shop">Back to shopping</a></div>';
+ }else{
+  renderShop();
+ }
+ window.scrollTo(0,0);
+}
+
+function renderShop(){
+ app.innerHTML=`
+ <div class="wrap">
+  <section class="hero">
+   <div>
+    <span class="eyebrow">EVERYDAY ESSENTIALS</span>
+    <h1>Find your next<br>everyday favourite.</h1>
+    <p>Explore useful picks across tech, fashion, home, beauty and fitness.</p>
+    <a class="primary" href="#shop">Explore products →</a>
+   </div>
+   <div class="hero-art">🛍️</div>
+  </section>
+
+  <div class="demo-note"><strong>Practice build:</strong> Sample products and prices are for development only.</div>
+
+  <section id="shop">
+   <div class="section-title">
+    <div><span class="eyebrow">CURATED FOR YOU</span><h2>Shop all products</h2><p class="muted">${products.length} products available</p></div>
+    <select id="sort">
+     <option value="featured">Featured</option>
+     <option value="low">Price: low to high</option>
+     <option value="high">Price: high to low</option>
+     <option value="name">Name: A to Z</option>
+    </select>
+   </div>
+   <div class="categories">
+    ${['all','Electronics','Fashion','Home & Kitchen','Beauty','Sports & Fitness'].map(c=>
+     `<button class="chip ${activeCategory===c?'active':''}" data-category="${escapeHTML(c)}">${c==='all'?'All products':escapeHTML(c)}</button>`
+    ).join('')}
+   </div>
+   <div class="product-grid" id="productGrid"></div>
+  </section>
+
+  <section class="benefits">
+   <article><b>🚚 Delivery information</b><p class="muted">Shipping charges shown at checkout.</p></article>
+   <article><b>↩️ Returns & refunds</b><p class="muted">Return policy to be configured before launch.</p></article>
+   <article><b>🔒 Demo checkout</b><p class="muted">No real payment details are collected.</p></article>
+  </section>
+ </div>`;
+
+ document.getElementById('search').value=searchText;
+ document.getElementById('sort').value=sortMode;
+
+ document.getElementById('search').oninput=e=>{
+  searchText=e.target.value.toLowerCase();
+  renderProductGrid();
+ };
+
+ document.getElementById('sort').onchange=e=>{
+  sortMode=e.target.value;
+  renderProductGrid();
+ };
+
+ document.querySelectorAll('[data-category]').forEach(button=>{
+  button.onclick=()=>{
+   activeCategory=button.dataset.category;
+   document.querySelectorAll('[data-category]').forEach(b=>
+    b.classList.toggle('active',b===button)
+   );
+   renderProductGrid();
+  };
+ });
+
+ renderProductGrid();
+}
+
+function renderProductGrid(){
+ let list=products.filter(p=>
+  (activeCategory==='all'||p.category===activeCategory)&&
+  (`${p.title} ${p.description} ${p.brand}`.toLowerCase().includes(searchText))
+ );
+
+ if(sortMode==='low') list.sort((a,b)=>Number(a.price)-Number(b.price));
+ if(sortMode==='high') list.sort((a,b)=>Number(b.price)-Number(a.price));
+ if(sortMode==='name') list.sort((a,b)=>a.title.localeCompare(b.title));
+
+ const grid=document.getElementById('productGrid');
+ if(!grid)return;
+
+ grid.innerHTML=list.length?list.map(p=>`
+  <article class="card">
+   <a href="#product/${encodeURIComponent(p.id)}">
+    <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.title)}" loading="lazy">
+   </a>
+   <div class="card-body">
+    <span class="tag">${escapeHTML(p.category)}</span>
+    <a href="#product/${encodeURIComponent(p.id)}"><h3>${escapeHTML(p.title)}</h3></a>
+    <div class="price">${money(p.price)}</div>
+    <div class="card-foot">
+     <span class="stock">${p.availability==='in_stock'?'In stock':'Unavailable'}</span>
+     <button class="add" onclick="addToCart('${escapeHTML(p.id)}')" ${p.availability!=='in_stock'?'disabled':''}>Add to cart</button>
+    </div>
+   </div>
+  </article>
+ `).join(''):'<div class="empty">No products found.</div>';
+}
+
+function renderProduct(id){
+ const p=products.find(item=>String(item.id)===String(id));
+ if(!p){
+  app.innerHTML='<div class="page panel"><h2>Product not found</h2><a href="#shop">Back to shop</a></div>';
+  return;
+ }
+
+ app.innerHTML=`
+ <div class="page">
+  <div class="detail-layout">
+   <div><img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.title)}"></div>
+   <div class="detail-info">
+    <span class="eyebrow">${escapeHTML(p.category)}</span>
+    <h1>${escapeHTML(p.title)}</h1>
+    <p class="muted">Brand: ${escapeHTML(p.brand||'ShopMart')}</p>
+    <div class="detail-price">${money(p.price)}</div>
+    <p class="stock">${p.availability==='in_stock'?'In stock':'Currently unavailable'}</p>
+    <p>${escapeHTML(p.description)}</p>
+    <button class="primary" onclick="addToCart('${escapeHTML(p.id)}')" ${p.availability!=='in_stock'?'disabled':''}>Add to cart</button>
+    <p><a href="#shop">← Continue shopping</a></p>
+   </div>
+  </div>
+ </div>`;
+}
+
+function addToCart(id){
+ const p=products.find(item=>String(item.id)===String(id));
+ if(!p||p.availability!=='in_stock')return;
+ cart[id]=(cart[id]||0)+1;
+ saveCart();
+ openCart();
+}
+
+function changeQuantity(id,amount){
+ cart[id]=(cart[id]||0)+amount;
+ if(cart[id]<=0)delete cart[id];
+ saveCart();
+ openCart();
+}
+
+function openCart(){
+ const entries=Object.entries(cart).filter(([id,q])=>
+  q>0&&products.some(p=>String(p.id)===String(id))
+ );
+
+ let subtotal=0;
+ document.getElementById('cartItems').innerHTML=entries.length?
+ entries.map(([id,q])=>{
+  const p=products.find(item=>String(item.id)===String(id));
+  subtotal+=Number(p.price)*q;
+  return `
+   <div class="cart-row">
+    <img src="${escapeHTML(p.image)}" alt="">
+    <div>
+     <strong>${escapeHTML(p.title)}</strong>
+     <div>${money(p.price)}</div>
+     <div class="qty">
+      <button onclick="changeQuantity('${escapeHTML(id)}',-1)">−</button>
+      ${q}
+      <button onclick="changeQuantity('${escapeHTML(id)}',1)">+</button>
+     </div>
+    </div>
+   </div>`;
+ }).join(''):'<div class="empty">Your cart is empty.</div>';
+
+ document.getElementById('cartSubtotal').textContent=money(subtotal);
+ document.getElementById('drawer').classList.add('open');
+}
+
+function closeCart(){
+ document.getElementById('drawer').classList.remove('open');
+}
+
+function goCheckout(){
+ const count=Object.values(cart).reduce((s,q)=>s+q,0);
+ if(!count){alert('Your cart is empty.');return;}
+ closeCart();
+ navigate('checkout');
+}
+
+function getCartProducts(){
+ return Object.entries(cart)
+ .filter(([id,q])=>q>0)
+ .map(([id,q])=>{
+  const p=products.find(item=>String(item.id)===String(id));
+  return p?{...p,quantity:q}:null;
+ })
+ .filter(Boolean);
+}
+
+function calculateTotals(items){
+ const subtotal=items.reduce((s,p)=>s+Number(p.price)*p.quantity,0);
+ const shipping=subtotal===0||subtotal>=999?0:50;
+ return {subtotal,shipping,total:subtotal+shipping};
+}
+
+function renderCheckout(){
+ const items=getCartProducts();
+ if(!items.length){
+  app.innerHTML='<div class="page panel"><h2>Your cart is empty</h2><a href="#shop">Continue shopping</a></div>';
+  return;
+ }
+
+ if(items.some(p=>p.availability!=='in_stock')){
+  app.innerHTML='<div class="page panel"><h2>Some products are unavailable.</h2><a href="#shop">Return to shop</a></div>';
+  return;
+ }
+
+ const totals=calculateTotals(items);
+
+ app.innerHTML=`
+ <div class="page">
+  <h1>Checkout</h1>
+  <div class="checkout-layout">
+   <section class="panel">
+    <h2>Delivery information</h2>
+    <form id="checkoutForm">
+     <div class="field"><label>Full name</label><input id="customerName" required maxlength="100" autocomplete="name"></div>
+     <div class="field"><label>Mobile number</label><input id="customerPhone" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number"></div>
+     <div class="field"><label>Email address</label><input id="customerEmail" type="email" required autocomplete="email"></div>
+     <div class="field"><label>Delivery address</label><textarea id="customerAddress" required maxlength="500"></textarea></div>
+     <div class="field"><label>City</label><input id="customerCity" required maxlength="100"></div>
+     <div class="field"><label>PIN code</label><input id="customerPin" required pattern="[0-9]{6}" maxlength="6"></div>
+
+     <h2>Demo payment method</h2>
+     <label class="payment-option"><input type="radio" name="payment" value="UPI" checked> UPI – Demo</label>
+     <label class="payment-option"><input type="radio" name="payment" value="Card"> Credit / Debit Card – Demo</label>
+     <label class="payment-option"><input type="radio" name="payment" value="Net Banking"> Net Banking – Demo</label>
+
+     <p class="note">Practice simulation only. Do not enter actual card details, UPI PINs or banking passwords. No money will be deducted.</p>
+     <button class="pay-btn" type="submit">Pay ${money(totals.total)} – Demo</button>
+     <p id="checkoutMessage" class="note" role="status"></p>
+    </form>
+   </section>
+
+   <aside class="panel">
+    <h2>Order summary</h2>
+    ${items.map(p=>`
+     <div class="summary-row">
+      <span>${escapeHTML(p.title)} × ${p.quantity}</span>
+      <strong>${money(Number(p.price)*p.quantity)}</strong>
+     </div>`).join('')}
+    <div class="summary-row"><span>Subtotal</span><strong>${money(totals.subtotal)}</strong></div>
+    <div class="summary-row"><span>Shipping</span><strong>${money(totals.shipping)}</strong></div>
+    <div class="summary-row total"><span>Total</span><strong>${money(totals.total)}</strong></div>
+    <p class="note">Shipping: ₹50 below ₹999. Free shipping at ₹999 or above.</p>
+   </aside>
+  </div>
+ </div>`;
+
+ document.getElementById('checkoutForm').onsubmit=event=>{
+  event.preventDefault();
+  placeDemoOrder(items,totals);
+ };
+}
+
+function placeDemoOrder(items,totals){
+ const message=document.getElementById('checkoutMessage');
+ const customer={
+  name:document.getElementById('customerName').value.trim(),
+  phone:document.getElementById('customerPhone').value.trim(),
+  email:document.getElementById('customerEmail').value.trim(),
+  address:document.getElementById('customerAddress').value.trim(),
+  city:document.getElementById('customerCity').value.trim(),
+  pincode:document.getElementById('customerPin').value.trim()
+ };
+
+ if(items.some(p=>p.availability!=='in_stock')){
+  message.textContent='A product is unavailable. Please review your cart.';
+  return;
+ }
+
+ const order={
+  orderId:'SM'+Date.now(),
+  customer,
+  items:items.map(p=>({
+   id:p.id,title:p.title,price:Number(p.price),quantity:p.quantity
+  })),
+  subtotal:totals.subtotal,
+  shipping:totals.shipping,
+  total:totals.total,
+  paymentMethod:document.querySelector('input[name="payment"]:checked').value,
+  paymentStatus:'DEMO_SUCCESS',
+  orderStatus:'DEMO_ORDER_PLACED',
+  createdAt:new Date().toISOString()
+ };
+
+ try{
+  localStorage.setItem('shopmart-last-order',JSON.stringify(order));
+  cart={};
+  saveCart();
+  navigate('success');
+ }catch(error){
+  message.textContent='Unable to save demo order in this browser.';
+ }
+}
+
+function renderSuccess(){
+ const order=JSON.parse(localStorage.getItem('shopmart-last-order')||'null');
+
+ if(!order){
+  app.innerHTML='<div class="page panel"><h2>No recent order found.</h2><a href="#shop">Return to shop</a></div>';
+  return;
+ }
+
+ app.innerHTML=`
+ <div class="page success">
+  <div class="success-icon">✓</div>
+  <h1>Demo Order Confirmed!</h1>
+  <p>Your practice order has been placed successfully.</p>
+  <div class="order-box">
+   <p><strong>Order ID:</strong> ${escapeHTML(order.orderId)}</p>
+   <p><strong>Customer:</strong> ${escapeHTML(order.customer.name)}</p>
+   <p><strong>Mobile:</strong> ${escapeHTML(order.customer.phone)}</p>
+   <p><strong>City:</strong> ${escapeHTML(order.customer.city)}</p>
+   <p><strong>Payment method:</strong> ${escapeHTML(order.paymentMethod)}</p>
+   <p><strong>Payment status:</strong> Demo successful</p>
+   <hr>
+   ${order.items.map(p=>`
+    <div class="summary-row">
+     <span>${escapeHTML(p.title)} × ${p.quantity}</span>
+     <strong>${money(p.price*p.quantity)}</strong>
+    </div>`).join('')}
+   <hr>
+   <div class="summary-row"><span>Subtotal</span><strong>${money(order.subtotal)}</strong></div>
+   <div class="summary-row"><span>Shipping</span><strong>${money(order.shipping)}</strong></div>
+   <div class="summary-row total"><span>Total</span><strong>${money(order.total)}</strong></div>
+  </div>
+  <p class="note">This is a demo transaction. No actual money was collected and no shipment was created.</p>
+  <a href="#shop" class="primary">Continue Shopping</a>
+ </div>`;
+}
+
+window.addEventListener('hashchange',renderRoute);
+loadProducts();
+</script>
+</body>
+</html>
