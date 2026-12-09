@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Confirmed | ShopMart</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.success-container{
+  max-width:650px;
+  margin:65px auto;
+  padding:35px 25px;
+  text-align:center;
+  background:white;
+  border:1px solid #e5e5e5;
+  border-radius:14px;
+}
+.success-icon{
+  width:75px;
+  height:75px;
+  margin:auto;
+  border-radius:50%;
+  background:#e4f7e9;
+  color:#16833b;
+  font-size:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.success-container h1{margin-top:22px}
+.order-info{
+  text-align:left;
+  background:#f7f7f7;
+  border-radius:9px;
+  padding:20px;
+  margin:25px 0;
+}
+.order-info p{margin:10px 0}
+.home-btn{
+  display:inline-block;
+  padding:14px 25px;
+  background:#111;
+  color:white;
+  text-decoration:none;
+  border-radius:7px;
+}
+.note{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+
+<header>
+<nav class="nav wrap">
+<a class="logo" href="index.html">shop<span>mart.</span></a>
+</nav>
+</header>
+
+<main class="success-container">
+<div class="success-icon">✓</div>
+
+<h1>Demo Order Confirmed!</h1>
+<p>Your ShopMart demo order has been placed successfully.</p>
+
+<div class="order-info" id="orderInfo">
+Loading order details...
+</div>
+
+<p class="note">
+This is a practice order. No actual payment was collected and no real shipment will be created.
+</p>
+
+<a class="home-btn" href="index.html">Continue Shopping</a>
+</main>
+
+<script>
+const money = n => new Intl.NumberFormat('en-IN',{
+  style:'currency',
+  currency:'INR',
+  maximumFractionDigits:0
+}).format(Number(n)||0);
+
+const order = JSON.parse(
+  localStorage.getItem('shopmart-last-order') || 'null'
+);
+
+const container = document.getElementById('orderInfo');
+
+if(!order){
+  container.innerHTML = '<p>No recent demo order found.</p>';
+}else{
+  container.innerHTML = `
+    <p><strong>Order ID:</strong> ${order.orderId}</p>
+    <p><strong>Customer:</strong> ${order.customer.name}</p>
+    <p><strong>Mobile:</strong> ${order.customer.phone}</p>
+    <p><strong>Delivery city:</strong> ${order.customer.city}</p>
+    <p><strong>Payment method:</strong> ${order.paymentMethod}</p>
+    <p><strong>Payment status:</strong> Demo successful</p>
+    <hr>
+    ${order.items.map(item => `
+      <p>${item.title} × ${item.quantity}
+      <strong>${money(item.price * item.quantity)}</strong></p>
+    `).join('')}
+    <hr>
+    <p><strong>Subtotal:</strong> ${money(order.subtotal)}</p>
+    <p><strong>Shipping:</strong> ${money(order.shipping)}</p>
+    <p><strong>Total:</strong> ${money(order.total)}</p>
+  `;
+}
+</script>
+
+</body>
+</html>
