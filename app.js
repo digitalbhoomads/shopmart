@@ -29,9 +29,7 @@ async function init() {
       }
     );
 
-    if (!res.ok) {
-      throw new Error(`Supabase error: ${res.status}`);
-    }
+    if (!res.ok) throw new Error(`Supabase error: ${res.status}`);
 
     products = await res.json();
     renderProducts();
@@ -86,25 +84,21 @@ function renderProducts() {
     )
   );
 
-  if (sort === 'low') {
-    list.sort((a, b) => Number(a.price) - Number(b.price));
-  }
-
-  if (sort === 'high') {
-    list.sort((a, b) => Number(b.price) - Number(a.price));
-  }
-
-  if (sort === 'name') {
-    list.sort((a, b) => a.title.localeCompare(b.title));
-  }
+  if (sort === 'low') list.sort((a, b) => Number(a.price) - Number(b.price));
+  if (sort === 'high') list.sort((a, b) => Number(b.price) - Number(a.price));
+  if (sort === 'name') list.sort((a, b) => a.title.localeCompare(b.title));
 
   $('productGrid').innerHTML = list.length
     ? list.map(p => `
       <article class="card">
-        <img src="${p.image}" alt="${p.title}" loading="lazy">
+        <a href="product.html?id=${encodeURIComponent(p.id)}">
+          <img src="${p.image}" alt="${p.title}" loading="lazy">
+        </a>
         <div class="card-body">
           <span class="tag">${p.category}</span>
-          <h3>${p.title}</h3>
+          <a href="product.html?id=${encodeURIComponent(p.id)}">
+            <h3>${p.title}</h3>
+          </a>
           <div class="price">${money(p.price)}</div>
           <div class="card-foot">
             <span class="stock">${p.availability === 'in_stock' ? 'In stock' : 'Currently unavailable'}</span>
@@ -128,9 +122,7 @@ function add(id) {
 function change(id, amount) {
   cart[id] = (cart[id] || 0) + amount;
 
-  if (cart[id] <= 0) {
-    delete cart[id];
-  }
+  if (cart[id] <= 0) delete cart[id];
 
   save();
   openCart();
@@ -153,7 +145,6 @@ function openCart() {
   $('cartItems').innerHTML = entries.length
     ? entries.map(([id, quantity]) => {
         const p = products.find(item => item.id === id);
-
         if (!p) return '';
 
         total += Number(p.price) * quantity;
